@@ -1,0 +1,62 @@
+{
+  "$comment": "Drives WHAT the bot searches for and WHICH results it applies to. Skills/experience are merged with anything auto-extracted from your CV (CV is authoritative for years of experience if cvOverridesExperience=true).",
+
+  "searchKeywords": ["Playwright", "Test Automation", "SDET"],
+  "locations": ["Pune", "Mumbai", "Vadodara", "Remote"],
+
+  "skills": [
+    "Playwright",
+    "Selenium",
+    "TypeScript",
+    "JavaScript",
+    "Java",
+    "Groovy",
+    "SQL",
+    "TestNG",
+    "Page Object Model",
+    "API Testing",
+    "REST API",
+    "Postman",
+    "Automation Testing",
+    "Functional Testing",
+    "Regression Testing",
+    "Integration Testing",
+    "System Testing",
+    "End-to-End Testing",
+    "Backend Testing",
+    "Defect Management",
+    "Jira",
+    "Confluence",
+    "JMWE",
+    "Workflow Automation",
+    "CI/CD",
+    "Bitbucket",
+    "Docker",
+    "Git",
+    "Gradle",
+    "Agile",
+    "Scrum"
+  ],
+
+  "experience": {
+    "totalYears": 3,
+    "cvOverridesExperience": true,
+    "minJobYears": 2,
+    "maxJobYears": 5
+  },
+
+  "matching": {
+    "minSkillOverlap": 2,
+    "minTitleScore": 1,
+    "titleMustIncludeAny": ["test", "automation", "sdet", "qa", "quality"],
+    "excludeKeywords": ["manual only", "intern", "fresher", "0-1 year"]
+  },
+
+  "salary": { "minLpa": 855000 },
+
+  "limits": {
+    "maxApplicationsPerRun": 15,
+    "maxPagesToScan": 5,
+    "skipExternalApply": true
+  }
+}

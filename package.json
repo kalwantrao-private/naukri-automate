@@ -1,0 +1,23 @@
+{
+  "name": "naukri-automate",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Playwright + TypeScript framework that applies to matching jobs on naukri.com using a reusable auth state.",
+  "scripts": {
+    "apply": "playwright test",
+    "apply:headed": "playwright test --headed",
+    "apply:debug": "playwright test --debug",
+    "report": "playwright show-report",
+    "lint": "tsc --noEmit",
+    "format": "prettier --config .prettierrc \"./src/**/*.ts\" --write"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.59.1",
+    "@types/node": "^25.6.0",
+    "dotenv": "^17.4.2",
+    "prettier": "^3.8.3",
+    "typescript": "^5.6.3"
+  },
+  "optionalDependencies": {},
+  "dependencies": {}
+}

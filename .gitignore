@@ -1,0 +1,28 @@
+### Node / Playwright ###
+node_modules/
+test-results/
+playwright-report/
+blob-report/
+.playwright-mcp/
+.cache/
+
+### Generated run output (manual-apply URL lists) ###
+output/
+
+### Auth state & secrets (NEVER commit) ###
+test-auth-states/
+.env
+.env.local
+.env.*.local
+
+### CV is personal — keep the folder, ignore the files ###
+cv/*
+!cv/.gitkeep
+
+### IntelliJ IDEA ###
+out/
+.kotlin
+.idea/
+
+### Mac OS ###
+.DS_Store
