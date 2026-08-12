@@ -6,7 +6,10 @@ import { DEFAULT_LAUNCH_OPTIONS } from "./src/support/browserViewport"
 // Load .env / .env.local before resolving anything below.
 loadEnv()
 
-const headless = process.env.HEADLESS?.toLowerCase() !== "false"
+const headless =
+  process.argv.some((arg) => arg === "--headed" || arg === "--headed=true")
+    ? false
+    : process.env.HEADLESS?.toLowerCase() !== "false"
 const authStateFile = resolveAuthStatePath()
 
 const parseTimeout = (value: string | undefined, fallback: number): number => {

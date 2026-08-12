@@ -2,7 +2,7 @@
 // auth state. Mirrors the team-hub-e2e authFixtures contract: an `authenticatedPage`
 // fixture, reusable storage state, and self-healing one-shot login if the state file is
 // missing (so a fresh clone / cleaned auth-states folder just works).
-import { chromium, test as base, type Page, type BrowserContext } from "@playwright/test"
+import { test as base, type Browser, type Page, type BrowserContext } from "@playwright/test"
 import * as fs from "fs"
 import * as path from "path"
 import { DEFAULT_BROWSER_CONTEXT_OPTIONS, DEFAULT_LAUNCH_OPTIONS } from "../support/browserViewport"
@@ -19,13 +19,11 @@ import { logger } from "../support/logger"
 const inFlightLogins = new Map<CredentialKey, Promise<void>>()
 
 /** One-shot login that persists storage state to `targetPath`. */
-async function generateStorageStateForKey(key: CredentialKey, targetPath: string): Promise<void> {
+async function generateStorageStateForKey(key: CredentialKey, targetPath: string, browser: Browser): Promise<void> {
   const account = getNaukriAccount(key)
   logger.info(`[AUTH_AUTOLOGIN:${key}] Storage state missing — performing one-time login.`)
-  const headless = process.env.HEADLESS?.toLowerCase() !== "false"
-  const browser = await chromium.launch({ headless, ...DEFAULT_LAUNCH_OPTIONS })
+  const context = await browser.newContext({ ...DEFAULT_BROWSER_CONTEXT_OPTIONS, storageState: undefined })
   try {
-    const context = await browser.newContext({ ...DEFAULT_BROWSER_CONTEXT_OPTIONS, storageState: undefined })
     const page = await context.newPage()
     await new NaukriLogin(page).login({ account })
     // eslint-disable-next-line security/detect-non-literal-fs-filename
@@ -34,17 +32,17 @@ async function generateStorageStateForKey(key: CredentialKey, targetPath: string
     logger.ok(`[AUTH_AUTOLOGIN:${key}] Saved storage state to ${targetPath}`)
     await context.close()
   } finally {
-    await browser.close()
+    await context.close().catch(() => undefined)
   }
 }
 
 /** Ensure a storage-state file exists for `key`, creating it via one-shot login if not. */
-async function ensureStorageStateExists(key: CredentialKey, statePath: string): Promise<void> {
+async function ensureStorageStateExists(key: CredentialKey, statePath: string, browser: Browser): Promise<void> {
   // eslint-disable-next-line security/detect-non-literal-fs-filename
   if (fs.existsSync(statePath)) return
   const existing = inFlightLogins.get(key)
   if (existing) return existing
-  const promise = generateStorageStateForKey(key, statePath)
+  const promise = generateStorageStateForKey(key, statePath, browser)
   inFlightLogins.set(key, promise)
   try {
     await promise
@@ -71,7 +69,7 @@ export const authTest = base.extend<AuthenticatedPageFixtures>({
   authenticatedContext: async ({ browser, authAccountKey }, use) => {
     const key = authAccountKey.toLowerCase()
     const statePath = resolveAuthStatePath(key)
-    await ensureStorageStateExists(key, statePath)
+    await ensureStorageStateExists(key, statePath, browser)
     const context = await browser.newContext({ ...DEFAULT_BROWSER_CONTEXT_OPTIONS, storageState: statePath })
     try {
       await use(context)

@@ -22,9 +22,31 @@ function resolveBrowserName(config: FullConfig): "chromium" | "firefox" | "webki
   return name === "firefox" || name === "webkit" ? name : "chromium"
 }
 
+function resolveHeadless(config: FullConfig): boolean {
+  const project = config.projects.find((p) => p.name !== "setup")
+  if (typeof project?.use?.headless === "boolean") return project.use.headless
+  if (typeof config.use?.headless === "boolean") return config.use.headless
+  return process.env.HEADLESS?.toLowerCase() !== "false"
+}
+
 function ensureDir(dir: string): void {
   // eslint-disable-next-line security/detect-non-literal-fs-filename
   fs.mkdirSync(dir, { recursive: true })
+}
+
+async function loginAndSaveState(browser: ReturnType<BrowserType['launch']>, account: ReturnType<typeof getNaukriAccount>, statePath: string): Promise<void> {
+  const context = await browser.newContext({ ...DEFAULT_BROWSER_CONTEXT_OPTIONS })
+  try {
+    const page = await context.newPage()
+    const login = new NaukriLogin(page)
+    await login.login({ account })
+
+    ensureDir(path.dirname(statePath))
+    await context.storageState({ path: statePath })
+    logger.ok(`[AUTH_SETUP] Saved storage state to ${statePath}`)
+  } finally {
+    await context.close().catch(() => undefined)
+  }
 }
 
 async function globalSetup(config: FullConfig): Promise<void> {
@@ -41,22 +63,25 @@ async function globalSetup(config: FullConfig): Promise<void> {
 
   const account = getNaukriAccount(key)
   const browserName = resolveBrowserName(config)
-  const headless = process.env.HEADLESS?.toLowerCase() !== "false"
+  const headless = resolveHeadless(config)
   logger.info(`[AUTH_SETUP] Logging into Naukri with ${browserName} (headless=${String(headless)})`)
 
-  const browser = await launchers[browserName].launch({ headless, ...DEFAULT_LAUNCH_OPTIONS })
+  let browser = await launchers[browserName].launch({ headless, ...DEFAULT_LAUNCH_OPTIONS })
   try {
-    const context = await browser.newContext({ ...DEFAULT_BROWSER_CONTEXT_OPTIONS })
-    const page = await context.newPage()
-    const login = new NaukriLogin(page)
-    await login.login({ account })
-
-    ensureDir(path.dirname(statePath))
-    await context.storageState({ path: statePath })
-    logger.ok(`[AUTH_SETUP] Saved storage state to ${statePath}`)
-    await context.close()
+    try {
+      await loginAndSaveState(browser, account, statePath)
+    } catch (error) {
+      if (headless) {
+        logger.warn("[AUTH_SETUP] Headless login failed; retrying with headed browser.")
+        await browser.close()
+        browser = await launchers[browserName].launch({ headless: false, ...DEFAULT_LAUNCH_OPTIONS })
+        await loginAndSaveState(browser, account, statePath)
+      } else {
+        throw error
+      }
+    }
   } finally {
-    await browser.close()
+    await browser.close().catch(() => undefined)
   }
 }
 

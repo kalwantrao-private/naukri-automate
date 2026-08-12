@@ -26,9 +26,11 @@ export class NaukriLogin extends BasePage {
 
   private usernameField() {
     return [
-      this.page.getByPlaceholder(/email id|username/i),
-      this.page.locator("#usernameField"),
-      this.page.locator('input[name="email"]'),
+      this.page.getByPlaceholder(/email id|username|email/i),
+      this.page.getByLabel(/email|username|mobile/i),
+      this.page.locator('input[autocomplete="username"], input[autocomplete="email"]'),
+      this.page.locator('#usernameField'),
+      this.page.locator('input[name="email"], input[name="username"], input[name="login"], input[type="email"]'),
       this.page.locator('input[type="text"]').first(),
     ]
   }
@@ -36,7 +38,10 @@ export class NaukriLogin extends BasePage {
   private passwordField() {
     return [
       this.page.getByPlaceholder(/password/i),
-      this.page.locator("#passwordField"),
+      this.page.getByLabel(/password/i),
+      this.page.locator('input[autocomplete="current-password"]'),
+      this.page.locator('#passwordField'),
+      this.page.locator('input[name="password"]'),
       this.page.locator('input[type="password"]'),
     ]
   }
